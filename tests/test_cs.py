@@ -124,6 +124,7 @@ def _opened(monkeypatch) -> list:
     monkeypatch.setattr(session, "ensure_server", lambda: None)
     monkeypatch.setattr(session, "open_session", lambda label, path, command: opened.append((label, path, command)))
     monkeypatch.setenv("HERDR_ENV", "1")
+    monkeypatch.delenv("CLAUDECODE", raising=False)  # Álvaro running cs, not a Claude session
     return opened
 
 
@@ -155,17 +156,17 @@ def test_as_starts_claude_with_that_accounts_token_read_from_its_file(tmp_path, 
     assert main(["zeta", "--as", "second"], config(tmp_path, body)) == 0
     (label, _, command), = opened
     assert label == "zeta" and "sk-secret" not in command
-    assert command.startswith("CLAUDE_ACCOUNT=second ") and command.endswith(" claude")
-    done = subprocess.run(["bash", "-c", command.removesuffix(" claude") + ' printenv CLAUDE_CODE_OAUTH_TOKEN'],
+    assert command.startswith("CLAUDE_ACCOUNT=second ") and command.endswith(" claude --remote-control")
+    done = subprocess.run(["bash", "-c", command.removesuffix(" claude --remote-control") + ' printenv CLAUDE_CODE_OAUTH_TOKEN'],
                           capture_output=True, text=True)
     assert done.stdout.strip() == "sk-secret"
 
 
-def test_as_login_or_no_flag_is_plain_claude(tmp_path, work, monkeypatch):
+def test_as_login_or_no_flag_is_claude_with_no_token(tmp_path, work, monkeypatch):
     opened = _opened(monkeypatch)
     path = config(tmp_path, f'[repos]\nfolders = ["{work}"]\n')
     assert main(["zeta"], path) == 0 and main(["zeta", "--as", "login"], path) == 0
-    assert [c for _, _, c in opened] == ["claude", "claude"]
+    assert [c for _, _, c in opened] == ["claude --remote-control"] * 2
 
 
 def test_unknown_account_or_missing_token_fails_before_touching_herdr(tmp_path, work, monkeypatch, capsys):
@@ -258,14 +259,24 @@ def test_run_closes_an_open_session_then_resumes_it_on_the_account(tmp_path):
     assert ("pane", "close", "w1:p1") in calls
     (label, cwd, command), = opened
     assert (label, cwd) == ("repo", tmp_path)
-    assert command.startswith("CLAUDE_ACCOUNT=second ") and command.endswith(" claude --resume sid-1")
+    assert command.startswith("CLAUDE_ACCOUNT=second ") and command.endswith(" claude --remote-control --resume sid-1")
 
 
-def test_run_on_the_login_account_is_plain_resume_and_a_closed_one_closes_nothing(tmp_path):
+def test_run_on_the_login_account_is_plain_resume_and_a_closed_one_closes_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDECODE", "1")  # an agent moving it at Álvaro's word still gets Remote Control
     calls, opened = [], []
     switch.run(_s("sid-2", "n", None, tmp_path), "repo", "login", None,
                lambda *a: calls.append(a) or {}, lambda *a: opened.append(a))
-    assert calls == [] and opened == [("repo", tmp_path, "claude --resume sid-2")]
+    assert calls == [] and opened == [("repo", tmp_path, "claude --remote-control --resume sid-2")]
+
+
+def test_a_session_alvaro_opens_has_remote_control_and_one_an_agent_opens_has_not(tmp_path, work, monkeypatch):
+    opened = _opened(monkeypatch)
+    path = config(tmp_path, f'[repos]\nfolders = ["{work}"]\n')
+    assert main(["zeta"], path) == 0
+    monkeypatch.setenv("CLAUDECODE", "1")
+    assert main(["zeta"], path) == 0
+    assert [command for _, _, command in opened] == ["claude --remote-control", "claude"]
 
 
 def test_switch_checks_the_account_before_closing_anything(tmp_path, work, monkeypatch, capsys):
@@ -300,7 +311,7 @@ def test_alt_p_reopens_on_the_account_its_key_names(tmp_path, work, monkeypatch)
     opened = _opened(monkeypatch)
     body = f'[repos]\nfolders = ["{work}"]\n[accounts.second]\ntoken_file = "{token}"\n'
     assert main(["--closed"], config(tmp_path, body)) == 0
-    assert opened[0][0] == "zeta" and opened[0][2].endswith("claude --resume sid-9")
+    assert opened[0][0] == "zeta" and opened[0][2].endswith("claude --remote-control --resume sid-9")
     assert opened[0][2].startswith("CLAUDE_ACCOUNT=second ")
 
 
@@ -341,4 +352,4 @@ def test_alt_p_hides_helpers_until_their_row_is_picked(tmp_path, work, monkeypat
     assert [l.split("\t")[0] for l in shown[0]] == ["0", "helpers"] and "mine" in shown[0][0]
     assert "(1)" in shown[0][1]
     assert len(shown[1]) == 2 and "worker" in shown[1][0]
-    assert opened[0][2].endswith("claude --resume sid-w")
+    assert opened[0][2].endswith("claude --remote-control --resume sid-w")
