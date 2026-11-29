@@ -90,9 +90,14 @@ def wait_closed(herdr, session_id: str, seconds: float = 10) -> None:
     raise RuntimeError(f"session {session_id} still runs {seconds:.0f}s after its pane was closed")
 
 
+# The flag that puts a session in the Claude app; settings.json leaves it off for every other session.
+REMOTE = "--remote-control"
+
+
 def run(session: Session, label: str, account: str, token_file: Path | None, herdr, open_session) -> None:
     """Close the session's pane if it has one, then resume it on the account."""
-    command = accounts.command(account, token_file, f"claude --resume {session.session_id}")
+    # Always with Remote Control: a conversation is moved only when Álvaro asks, even if an agent runs it.
+    command = accounts.command(account, token_file, f"claude {REMOTE} --resume {session.session_id}")
     if session.pane_id:
         herdr("pane", "close", session.pane_id)
         wait_closed(herdr, session.session_id)

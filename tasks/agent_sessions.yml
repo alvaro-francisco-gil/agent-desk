@@ -157,7 +157,7 @@
     agent_desk_statusline: { type: command, command: "~/.claude/statusline.sh" }
     agent_desk_claude_defaults:
       viewMode: focus
-      remoteControlAtStartup: true
+      remoteControlAtStartup: false   # cs turns it on for the sessions Álvaro opens; helpers stay out of the Claude app
       spinnerTipsEnabled: false
       showTurnDuration: false
       prefersReducedMotion: true
