@@ -33,7 +33,10 @@ git repo one or two levels inside it. Update with `git pull` and the same comman
 What you get in herdr: Alt+N starts Claude in a repo, Alt+P reopens a closed session,
 Alt+S parks an agent in a paused list, Alt+W closes a tab and lands on the next active
 agent, Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
-in Ghostty and foot. Claude Code gets a status line and settings defaults.
+in Ghostty and foot. Claude Code gets a status line and settings defaults, and
+compact-moment: from 300K tokens Claude is asked whether this is a good moment to compact,
+and compacts then with a summary it steers. Claude Code's own compaction at 450K catches
+the rest.
 
 ### The Omarchy look elsewhere
 
