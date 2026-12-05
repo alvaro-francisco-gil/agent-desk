@@ -1,0 +1,5 @@
+{
+  "name": "compact-moment",
+  "version": "0.1.0",
+  "description": "Lets Claude pick a good moment to compact, ahead of the fixed auto-compact limit."
+}

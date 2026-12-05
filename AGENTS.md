@@ -26,7 +26,8 @@ Machines take it with `git pull`; only the owner pushes.
 - `tasks/dictation.yml` + `files/dictation/`: voxtype dictation on F9 (opt-in,
   `agent_desk_dictation`), skipped on Omarchy, which has its own.
 - `files/` what the tasks install: herdr helpers and paused-agents plugin, Claude Code
-  status line, keybindings and secret-file denies.
+  status line, keybindings, secret-file denies and the compact-moment mod
+  (`files/claude-compact-moment/`, tests: `claude plugin test files/claude-compact-moment`).
 - `bin/cs` + `agent_desk/`: the repo picker (`cs`, `cs --closed`).
 - `wt.ps1`, `wt-ssh.ps1`, `sheep.ico`: Windows Terminal, for a Windows machine that
   SSHes into a herdr one.

@@ -121,6 +121,10 @@ def test_fresh_home_gets_every_piece(home):
     settings = json.loads((home / ".claude" / "settings.json").read_text())
     assert settings["statusLine"] == {"type": "command", "command": "~/.claude/statusline.sh"}
     assert settings["autoCompactWindow"] == 450000
+    mod = home / ".local" / "share" / "claude-compact-moment"
+    assert settings["env"]["CLAUDE_CODE_PLUGIN_DIRS"] == "~/.local/share/claude-compact-moment"
+    assert (mod / ".claude-plugin" / "plugin.json").is_file()
+    assert (mod / "hooks" / "register.ts").is_file()
     assert settings["preferredNotifChannel"] == "notifications_disabled"
     assert settings["viewMode"] == "focus"
     assert settings["model"] == "opus"
