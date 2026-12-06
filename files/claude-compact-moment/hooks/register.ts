@@ -11,7 +11,7 @@ const TOOL = 'mcp__compact-moment__compact_now'
 const thousands = (tokens: number) => `${Math.round(tokens / 1000)}K`
 
 const askNote = (tokens: number) =>
-  `The conversation context is at ${thousands(tokens)} tokens. Decide whether this is a good moment to compact: a piece of work just finished or is about to, or the topic is changing, and the details in context won't be needed. If so, call compact_now before writing your answer, saying what the summary must keep, then write your whole answer after the call: only your last message is shown; compaction runs after your turn ends. If you are mid-task and the details matter, carry on and ignore this. Don't mention this note.`
+  `The conversation context is at ${thousands(tokens)} tokens. Decide whether this is a good moment to compact: a piece of work just finished or is about to, the topic is changing, or you are about to wait on background work (agents, CI, a pull request landing), and the details in context won't be needed. If so, call compact_now before writing your answer, saying what the summary must keep, then write your whole answer after the call: only your last message is shown; compaction runs after your turn ends. If you are mid-task and the details matter, carry on and ignore this. Don't mention this note.`
 
 const insistNote = (tokens: number) =>
   `The conversation context is at ${thousands(tokens)} tokens, past a comfortable size, and answers get worse from here. Call compact_now at your next stopping point, before writing your answer, saying what the summary must keep, then write your whole answer after the call: only your last message is shown; compaction runs after your turn ends. Don't mention this note.`
