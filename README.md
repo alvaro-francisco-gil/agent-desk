@@ -82,6 +82,11 @@ cs --switch here --as second           # from inside a session: an agent moving 
 An open session's tab closes and the conversation comes back, whole, in a new tab of its repo on
 that account. Any agent can run it for any session, its own included.
 
+Where a systemd user manager runs, each session `cs` opens gets its own scope,
+`agent-session-<repo>-<id>.scope`, so `systemd-cgls --user` shows what each one uses. To
+cap every session, drop a file in `~/.config/systemd/user/agent-session-.scope.d/`, for
+example `[Scope]` `MemoryHigh=10G`: it applies to each new session from then on.
+
 ### Dictation (F9)
 
 Speak instead of typing, in English and Spanish, with

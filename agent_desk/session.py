@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from agent_desk import accounts, repos, switch
+from agent_desk import accounts, repos, scope, switch
 from agent_desk.closed import CACHE, ago, closed_sessions, place
 
 HERDR_APP_ID = "org.omarchy.herdr"
@@ -51,10 +51,13 @@ def ensure_server() -> None:
     raise RuntimeError("herdr server did not start; see ~/.config/herdr/herdr-server.log")
 
 
-def claude(rest: str = "") -> str:
-    """Claude for a session opened here: with Remote Control when Álvaro opens it, so it shows
-    in the Claude app; without it when a Claude session runs `cs` (its shells have CLAUDECODE)."""
-    base = "claude" if os.environ.get("CLAUDECODE") else f"claude {switch.REMOTE}"
+def claude(label: str, rest: str = "") -> str:
+    """Claude for a session opened in `label`'s workspace, in its own scope (agent_desk/scope.py):
+    with Remote Control when Álvaro opens it, so it shows in the Claude app; without it when a
+    Claude session runs `cs` (its shells have CLAUDECODE)."""
+    base = scope.claude(label)
+    if not os.environ.get("CLAUDECODE"):
+        base = f"{base} {switch.REMOTE}"
     return f"{base} {rest}".rstrip()
 
 
@@ -190,7 +193,7 @@ def reopen(found: dict[str, Path], known: dict[str, Path | None]) -> int:
         if picked is None:
             return 1
         label, cwd, session_id, account = picked
-        open_session(label, cwd, accounts.command(account, known[account], claude(f"--resume {session_id}")))
+        open_session(label, cwd, accounts.command(account, known[account], claude(label, f"--resume {session_id}")))
     except (RuntimeError, repos.ConfigError) as e:
         print(f"cs: {e}", file=sys.stderr)
         return 1
@@ -289,7 +292,7 @@ def main(argv: list[str], config: Path = repos.CONFIG) -> int:
     account = account or accounts.LOGIN
     try:
         if command is None:
-            command = accounts.command(account, known[account], claude())
+            command = accounts.command(account, known[account], claude(label))
         ensure_server()
         open_session(label, found[label], command)
     except (RuntimeError, repos.ConfigError) as e:
