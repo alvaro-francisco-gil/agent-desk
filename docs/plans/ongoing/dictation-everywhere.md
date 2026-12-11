@@ -116,3 +116,19 @@ copy the last dictation, English and Spanish.
   `voxtype-gpu-guard.service` loop switches to `cpu`, restarts voxtype and notifies when
   a transcription runs over 30 s or the card stops answering. Candidate for the playbook
   wherever the default model runs on a dedicated GPU.
+
+## Windows findings (2026-12-11, Windows 11 + WSL Ubuntu, Claude in WSL)
+
+- Owner's picks: Handy, F9 held first, record here before writing a `dictation.ps1`.
+- Installed with `winget install --id cjpais.Handy -e` (v0.10.3, per-user, to
+  `%LOCALAPPDATA%\Handy\handy.exe`); no admin prompt. Runs from the tray.
+- From Handy's README: the one shortcut does hold-to-talk and tap-to-toggle together
+  (hold-only and toggle-only modes exist), which may cover Alt+F9's job on F9 alone.
+  No "copy last" shortcut, but a History window. `handy.exe --toggle-transcription`
+  and `--cancel` can be bound to other keys by an outside hotkey tool. Can't paste into
+  apps running as administrator. Models: Whisper (Small to Large, GPU when present) and
+  Parakeet V3 (CPU, auto language); Spanish support isn't stated.
+- [ ] Owner: in Handy's settings set the shortcut to F9, pick a model (Parakeet V3, or
+      Whisper Turbo for Spanish), turn on start with Windows. Check F9 held pastes in
+      Windows Terminal (herdr) and Chrome, in English and Spanish.
+- [ ] Then: does tap-to-toggle replace Alt+F9; is History enough for Shift+F9.
