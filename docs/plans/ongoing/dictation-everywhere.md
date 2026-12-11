@@ -131,4 +131,8 @@ copy the last dictation, English and Spanish.
 - [ ] Owner: in Handy's settings set the shortcut to F9, pick a model (Parakeet V3, or
       Whisper Turbo for Spanish), turn on start with Windows. Check F9 held pastes in
       Windows Terminal (herdr) and Chrome, in English and Spanish.
+- First dictation (owner set F9, model Cohere Transcribe 2.0 nano Q8): Handy found the
+  RTX 4070 SUPER as Vulkan0 and ran on it, yet 1.6 s of audio took 6.3 s, likely the
+  first-run Vulkan warm-up. Log: `%LOCALAPPDATA%\com.pais.handy\logs\handy.log`
+  ("Transcription completed in … real-time"). Settings: `%APPDATA%\com.pais.handy\settings_store.json`.
 - [ ] Then: does tap-to-toggle replace Alt+F9; is History enough for Shift+F9.
