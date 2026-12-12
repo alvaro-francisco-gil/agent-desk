@@ -25,7 +25,9 @@ Machines take it with `git pull`; only the owner pushes.
   included by a machine's own setup play (variables `agent_desk_home`, `agent_desk_dir`).
 - `tasks/dictation.yml` + `files/dictation/`: voxtype dictation on F9 (opt-in,
   `agent_desk_dictation`), skipped on Omarchy, which has its own.
-- `files/` what the tasks install: herdr helpers and paused-agents plugin, Claude Code
+- `files/` what the tasks install: herdr helpers and paused-agents plugin (paused means
+  backlog: unfinished work the owner will return to, never a session to close or call
+  idle; only finished work gets closed), Claude Code
   status line, keybindings, secret-file denies and the compact-moment mod
   (`files/claude-compact-moment/`, tests: `claude plugin test files/claude-compact-moment`).
 - `bin/cs` + `agent_desk/`: the repo picker (`cs`, `cs --closed`).

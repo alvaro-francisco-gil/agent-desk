@@ -31,8 +31,9 @@ ansible-playbook -i localhost, -c local install.yml -e '{"agent_desk_repos_folde
 git repo one or two levels inside it. Update with `git pull` and the same command.
 
 What you get in herdr: Alt+N starts Claude in a repo, Alt+P reopens a closed session,
-Alt+S parks an agent in a paused list, Alt+W closes a tab and lands on the next active
-agent, Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
+Alt+S parks an agent in a paused list (the backlog: work not finished that you mean to come
+back to; the agent keeps running and comes back on restart), Alt+W closes a tab and lands on
+the next active agent (for work that is finished), Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
 in Ghostty and foot. Claude Code gets a status line and settings defaults, and
 compact-moment: from 300K tokens Claude is asked whether this is a good moment to compact
 (such as before waiting on background work),
