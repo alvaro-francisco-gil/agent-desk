@@ -104,22 +104,19 @@ def pick(kinds: list[str]) -> str | None:
 
 
 def clipboard() -> tuple[str, bytes] | None:
-    """What the clipboard holds, as its first type and its bytes; None when empty."""
+    """What the clipboard holds, as one of its types and its bytes; None when empty
+    (listing its types then fails). Raises when it holds something unreadable."""
     if wayland():
         types = ["wl-paste", "--list-types"]
         read = ["wl-paste", "--no-newline", "--type"]
     else:
         types = ["xclip", "-selection", "clipboard", "-o", "-t", "TARGETS"]
         read = ["xclip", "-selection", "clipboard", "-o", "-t"]
-    try:
-        listed = subprocess.run(types, capture_output=True, text=True, check=True).stdout.split()
-        kind = pick(listed)
-        if kind is None:
-            return None
-        held = subprocess.run(read + [kind], capture_output=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError):
+    listed = subprocess.run(types, capture_output=True, text=True)
+    kind = pick(listed.stdout.split()) if listed.returncode == 0 else None
+    if kind is None:
         return None
-    return kind, held
+    return kind, subprocess.run(read + [kind], capture_output=True, check=True).stdout
 
 
 def put_back(held: tuple[str, bytes] | None) -> None:
@@ -154,13 +151,18 @@ def press_paste() -> bool:
 
 def paste(text: str) -> bool:
     """Paste text where the cursor is and put the clipboard back; False when no key
-    could be pressed, so the text is left on the clipboard. Raises when it can't copy."""
-    held = clipboard()
+    could be pressed, so the text is left on the clipboard. It is also left there when
+    what was held can't be read: clearing would lose both. Raises when it can't copy."""
+    try:
+        held, readable = clipboard(), True
+    except (OSError, subprocess.CalledProcessError):
+        held, readable = None, False
     copy(text.encode())
     if not press_paste():
         return False
-    time.sleep(RESTORE_AFTER)
-    put_back(held)
+    if readable:
+        time.sleep(RESTORE_AFTER)
+        put_back(held)
     return True
 
 

@@ -20,6 +20,8 @@ paste the last dictation again, English and Spanish.
 4. **Here only the portable part**: config with a neutral vocabulary, the keys,
    `voxtype-last`. A person's own words stay in their machine's config, which the
    install writes once and never replaces.
+5. **Shift+F9 pastes, not only copies** (owner, 2026-11-26, confirmed 2026-12-17): the
+   last dictation goes where the cursor is and the clipboard is put back.
 
 ## Steps
 
@@ -27,7 +29,7 @@ paste the last dictation again, English and Spanish.
 2. On the Ubuntu machine: the README's root steps, `git pull`, the install with the
    flag. Check: F9 held pastes in Ghostty and Chrome (Shift+Insert pastes the
    clipboard in Ghostty only with agent-desk's Ghostty config, `ghostty-everywhere`);
-   Alt+F9 is free in GNOME; Shift+F9 copies and does not also start a recording
+   Alt+F9 is free in GNOME; Shift+F9 pastes and does not also start a recording
    through the F9 watcher (if it does, move the watcher to `modifiers` or another key);
    `voxtype doctor` names the typing helper; how quick it is with and without the GPU.
 3. Windows: prototype with Handy; a `dictation.ps1` here if it holds up.

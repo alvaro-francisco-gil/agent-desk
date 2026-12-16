@@ -351,6 +351,21 @@ def test_last_dictation_puts_the_clipboard_back(tmp_path):
     assert after == {"text/plain;charset=utf-8": "mine"}
 
 
+def test_last_dictation_puts_back_a_clipboard_without_text(tmp_path):
+    done, calls, after, _ = _last(tmp_path, _said("dictated"), held={"image/png": "png"})
+    assert done.returncode == 0, done.stderr
+    assert _pasted(calls) == "dictated"
+    assert after == {"image/png": "png"}
+
+
+def test_last_dictation_never_clears_a_clipboard_it_could_not_read(tmp_path):
+    # The stub lists the type, then fails to read it: its content is None.
+    done, calls, after, _ = _last(tmp_path, _said("dictated"), held={"image/png": None})
+    assert done.returncode == 0, done.stderr
+    assert _pasted(calls) == "dictated"
+    assert after == {"text/plain;charset=utf-8": "dictated"}
+
+
 def test_last_dictation_leaves_an_empty_clipboard_empty(tmp_path):
     done, calls, after, _ = _last(tmp_path, _said("dictated"))
     assert done.returncode == 0, done.stderr
