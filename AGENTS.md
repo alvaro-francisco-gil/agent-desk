@@ -12,6 +12,7 @@ Machines take it with `git pull`; only the owner pushes.
 - **Changes are made and tried on the main workstation**, then pulled elsewhere. A
   machine that only pulls never needs a GitHub login.
 - **Code changes go through a PR whose tests pass** (`.github/workflows/test.yml`);
+  once they pass, the agent merges it itself, no need to ask (2026-11-28).
   Markdown-only changes go straight to `main`.
 - `wt.ps1` and `wt-ssh.ps1` must stay safe to re-run: they replace only what they added
   and back up first.
@@ -24,8 +25,11 @@ Machines take it with `git pull`; only the owner pushes.
   included by a machine's own setup play (variables `agent_desk_home`, `agent_desk_dir`).
 - `tasks/dictation.yml` + `files/dictation/`: voxtype dictation on F9 (opt-in,
   `agent_desk_dictation`), skipped on Omarchy, which has its own.
-- `files/` what the tasks install: herdr helpers and paused-agents plugin, Claude Code
-  status line, keybindings and secret-file denies.
+- `files/` what the tasks install: herdr helpers and paused-agents plugin (paused means
+  backlog: unfinished work the owner will return to, never a session to close or call
+  idle; only finished work gets closed), Claude Code
+  status line, keybindings, secret-file denies and the compact-moment mod
+  (`files/claude-compact-moment/`, tests: `claude plugin test files/claude-compact-moment`).
 - `bin/cs` + `agent_desk/`: the repo picker (`cs`, `cs --closed`).
 - `wt.ps1`, `wt-ssh.ps1`, `sheep.ico`: Windows Terminal, for a Windows machine that
   SSHes into a herdr one.

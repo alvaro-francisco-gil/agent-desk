@@ -31,9 +31,14 @@ ansible-playbook -i localhost, -c local install.yml -e '{"agent_desk_repos_folde
 git repo one or two levels inside it. Update with `git pull` and the same command.
 
 What you get in herdr: Alt+N starts Claude in a repo, Alt+P reopens a closed session,
-Alt+S parks an agent in a paused list, Alt+W closes a tab and lands on the next active
-agent, Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
-in Ghostty and foot. Claude Code gets a status line and settings defaults.
+Alt+S parks an agent in a paused list (the backlog: work not finished that you mean to come
+back to; the agent keeps running and comes back on restart), Alt+W closes a tab and lands on
+the next active agent (for work that is finished), Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
+in Ghostty and foot. Claude Code gets a status line and settings defaults, and
+compact-moment: from 300K tokens Claude is asked whether this is a good moment to compact
+(such as before waiting on background work),
+and compacts then with a summary it steers. Claude Code's own compaction at 450K catches
+the rest.
 
 ### The Omarchy look elsewhere
 
@@ -63,7 +68,9 @@ In the Alt+N picker, Enter starts the session on the `/login` account and Alt+2 
 (Alt+3 on a third). `cs <repo> --as second` does the same from a shell. The status line shows
 the account's name in magenta after the session name; no name means the `/login` account.
 Settings, history, memory and plugins are shared. In Alt+P, Enter reopens a closed session
-on the `/login` account and Alt+2… on the others.
+on the `/login` account and Alt+2… on the others. It lists every closed session, newest
+first; type to filter. Sessions another Claude session started (an orchestrator's workers)
+are hidden behind the last row, "show hidden helper sessions".
 
 A conversation keeps the account it started on. To move one, open or closed, to another account:
 

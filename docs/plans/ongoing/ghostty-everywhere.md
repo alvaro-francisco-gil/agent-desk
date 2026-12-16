@@ -1,8 +1,8 @@
 # Ghostty and its colours on every machine
 
 **Priority:** medium
-**Gate:** none
-**Next:** On the Ubuntu machine: `git pull`, install Ghostty, re-run the install and check the look
+**Gate:** blocked:the owner at the Ubuntu machine — only that machine can run the last check (recheck 2026-12-23)
+**Next:** On the Ubuntu machine: `git pull`, install Ghostty (`sudo snap install ghostty --classic`), re-run the install and check colours, font, Alt+R and that `cs` opens herdr in it; then retire this plan
 
 **Goal:** a machine without Omarchy (a stock Ubuntu GNOME desktop) gets the same Ghostty
 terminal, font and colours as the Omarchy workstation, from `git pull` and the usual
