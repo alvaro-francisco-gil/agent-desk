@@ -276,7 +276,7 @@ def test_a_session_alvaro_opens_has_remote_control_and_one_an_agent_opens_has_no
     assert main(["zeta"], path) == 0
     monkeypatch.setenv("CLAUDECODE", "1")
     assert main(["zeta"], path) == 0
-    assert [command for _, _, command in opened] == ["claude --remote-control", "claude"]
+    assert [command for _, _, command in opened] == ["claude --remote-control", """claude --settings '{"remoteControlAtStartup": false}'"""]
 
 
 def test_switch_checks_the_account_before_closing_anything(tmp_path, work, monkeypatch, capsys):
