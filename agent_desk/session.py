@@ -51,10 +51,14 @@ def ensure_server() -> None:
     raise RuntimeError("herdr server did not start; see ~/.config/herdr/herdr-server.log")
 
 
+NO_REMOTE = """--settings '{"remoteControlAtStartup": false}'"""
+
+
 def claude(rest: str = "") -> str:
     """Claude for a session opened here: with Remote Control when Álvaro opens it, so it shows
-    in the Claude app; without it when a Claude session runs `cs` (its shells have CLAUDECODE)."""
-    base = "claude" if os.environ.get("CLAUDECODE") else f"claude {switch.REMOTE}"
+    in the Claude app; without it when a Claude session runs `cs` (its shells have CLAUDECODE).
+    settings.json turns it on for every session, so a helper turns it off for itself."""
+    base = f"claude {NO_REMOTE}" if os.environ.get("CLAUDECODE") else f"claude {switch.REMOTE}"
     return f"{base} {rest}".rstrip()
 
 
