@@ -1,10 +1,11 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-from agent_desk import repos
+from agent_desk import accounts, repos
 from agent_desk.session import main, match
 
 
@@ -142,7 +143,8 @@ def test_accounts_come_after_login_in_config_order(tmp_path, work):
 
 
 @pytest.mark.parametrize(("entry", "error"), [("[accounts.login]\ntoken_file = \"/x\"\n", "reserved"),
-                                               ("[accounts.x]\n", "needs a token_file")])
+                                               ("[accounts.x]\n", "needs a token_file or an api_key_file"),
+                                               ("[accounts.x]\ntoken_file = \"/a\"\napi_key_file = \"/b\"\n", "not both")])
 def test_a_bad_account_fails_loudly(tmp_path, work, capsys, entry, error):
     assert main(["zeta"], config(tmp_path, f'[repos]\nfolders = ["{work}"]\n' + entry)) == 1
     assert error in capsys.readouterr().err
@@ -160,6 +162,28 @@ def test_as_starts_claude_with_that_accounts_token_read_from_its_file(tmp_path, 
     done = subprocess.run(["bash", "-c", command.removesuffix(" claude --remote-control") + ' printenv CLAUDE_CODE_OAUTH_TOKEN'],
                           capture_output=True, text=True)
     assert done.stdout.strip() == "sk-secret"
+
+
+def test_an_api_key_account_starts_claude_on_the_key_with_no_token(tmp_path, work, monkeypatch):
+    key = tmp_path / "api.json"
+    key.write_text('{"key": "sk-ant-api-secret"}')
+    opened = _opened(monkeypatch)
+    body = f'[repos]\nfolders = ["{work}"]\n[accounts.api]\napi_key_file = "{key}"\n'
+    assert main(["zeta", "--as", "api"], config(tmp_path, body)) == 0
+    (label, _, command), = opened
+    assert label == "zeta" and "sk-ant-api-secret" not in command
+    assert command.startswith("CLAUDE_ACCOUNT=api ") and command.endswith(" claude --remote-control")
+    probe = command.removesuffix(" claude --remote-control") + ' sh -c \'echo "$ANTHROPIC_API_KEY|${CLAUDE_CODE_OAUTH_TOKEN-unset}"\''
+    done = subprocess.run(["bash", "-c", probe], capture_output=True, text=True,
+                          env={**os.environ, "CLAUDE_CODE_OAUTH_TOKEN": "inherited-subscription"})
+    assert done.stdout.strip() == "sk-ant-api-secret|unset"
+
+
+def test_a_missing_api_key_file_fails_before_touching_herdr(tmp_path, work, monkeypatch, capsys):
+    opened = _opened(monkeypatch)
+    body = f'[repos]\nfolders = ["{work}"]\n[accounts.api]\napi_key_file = "{tmp_path / "none.json"}"\n'
+    assert main(["zeta", "--as", "api"], config(tmp_path, body)) == 1
+    assert opened == [] and "Console API key" in capsys.readouterr().err
 
 
 def test_as_login_or_no_flag_is_claude_with_no_token(tmp_path, work, monkeypatch):
@@ -254,7 +278,7 @@ def test_run_closes_an_open_session_then_resumes_it_on_the_account(tmp_path):
         agents = [{"pane_id": "w1:p1", "agent_session": {"value": "sid-1"}}] if running["value"] else []
         return {"agents": agents}
 
-    switch.run(_s("sid-1", "n", "w1:p1", tmp_path), "repo", "second", token, herdr,
+    switch.run(_s("sid-1", "n", "w1:p1", tmp_path), "repo", "second", accounts.Credential("token_file", token), herdr,
                lambda label, cwd, command: opened.append((label, cwd, command)))
     assert ("pane", "close", "w1:p1") in calls
     (label, cwd, command), = opened
