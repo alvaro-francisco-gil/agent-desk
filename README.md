@@ -72,6 +72,24 @@ on the `/login` account and Alt+2… on the others. It lists every closed sessio
 first; type to filter. Sessions another Claude session started (an orchestrator's workers)
 are hidden behind the last row, "show hidden helper sessions".
 
+### An API-key account
+
+An account can also be an Anthropic Console API key instead of a subscription. The session then
+bills the Console organisation at API prices, out of any credit it holds (such as a Claude Team
+plan's monthly API credit, shared with whatever else uses that organisation), and no
+subscription limit applies. In the Console, create a key named for its use (say
+`local-sessions`) in the workspace that holds the credit, save it yourself as `{"key": "..."}`
+in a file only you can read (mode 0600), never through a chat, and name it:
+
+```toml
+[accounts.api]
+api_key_file = "~/.config/agent-desk/api.json"
+```
+
+The session starts with `ANTHROPIC_API_KEY` from that file and any inherited
+`CLAUDE_CODE_OAUTH_TOKEN` removed. The first time, Claude Code may ask whether to use the key:
+say yes. Remote Control belongs to claude.ai sign-ins, so it may not work in these sessions.
+
 A conversation keeps the account it started on. To move one, open or closed, to another account:
 
 ```sh
