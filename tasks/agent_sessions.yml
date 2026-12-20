@@ -132,7 +132,7 @@
   when: agent_desk_claude_settings_file.stat.exists
 
 # Asks Claude from 300K tokens whether this is a good moment to compact, and lets it
-# compact then with a summary it steers; the 450K below catches a session that doesn't.
+# compact then with a summary it steers; Claude Code's own compaction near 450K catches a session that doesn't.
 - name: Install the compact-moment Claude Code mod
   ansible.builtin.copy:
     src: "{{ agent_desk_dir }}/files/claude-compact-moment/"
@@ -140,17 +140,19 @@
     mode: "0644"
 
 # Opus 5.5 has a 1M window and by default compacts only near 967K tokens. Quality
-# drops well before that (context rot), so compact at 450K, 45% of the window.
+# drops well before that (context rot), so compact near 450K, 45% of the window.
+# Claude Code compacts at autoCompactWindow minus ~83K kept for its reply: 450000
+# triggered at ~367K (transcripts 2026-12-06..19), so 533000 lands it near 450K.
 # Every session joins Remote Control, so the Claude app can reach it. The display and
 # model keys are defaults for a fresh machine: a value already in
 # settings.json wins. Theme and turn duration then outrank Claude's /config toggles
 # for them, which write elsewhere, so change those two here or in settings.json.
 # The secret-file denies (files/claude-secret-denies.json) are added to any
 # deny rules already there, so they hold in every repo without a per-repo file.
-- name: Point Claude Code at the status line and the compact-moment mod, compact at 450K tokens, silence its notifications, deny secret files and set the defaults
+- name: Point Claude Code at the status line and the compact-moment mod, compact near 450K tokens, silence its notifications, deny secret files and set the defaults
   ansible.builtin.copy:
     dest: "{{ agent_desk_home }}/.claude/settings.json"
-    content: "{{ agent_desk_claude_defaults | combine(agent_desk_claude) | combine({'statusLine': agent_desk_statusline, 'autoCompactWindow': 450000, 'preferredNotifChannel': 'notifications_disabled', 'permissions': agent_desk_claude_permissions | combine({'deny': agent_desk_claude_deny})}) | combine({'env': {'CLAUDE_CODE_PLUGIN_DIRS': '~/.local/share/claude-compact-moment'}}, recursive=True) | to_nice_json(indent=2, sort_keys=false) }}\n"
+    content: "{{ agent_desk_claude_defaults | combine(agent_desk_claude) | combine({'statusLine': agent_desk_statusline, 'autoCompactWindow': 533000, 'preferredNotifChannel': 'notifications_disabled', 'permissions': agent_desk_claude_permissions | combine({'deny': agent_desk_claude_deny})}) | combine({'env': {'CLAUDE_CODE_PLUGIN_DIRS': '~/.local/share/claude-compact-moment'}}, recursive=True) | to_nice_json(indent=2, sort_keys=false) }}\n"
     mode: "0644"
   vars:
     agent_desk_claude: >-

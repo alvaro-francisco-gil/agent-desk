@@ -37,7 +37,7 @@ the next active agent (for work that is finished), Alt+Enter opens a shell, Alt+
 in Ghostty and foot. Claude Code gets a status line and settings defaults, and
 compact-moment: from 300K tokens Claude is asked whether this is a good moment to compact
 (such as before waiting on background work),
-and compacts then with a summary it steers. Claude Code's own compaction at 450K catches
+and compacts then with a summary it steers. Claude Code's own compaction near 450K catches
 the rest.
 
 ### The Omarchy look elsewhere
