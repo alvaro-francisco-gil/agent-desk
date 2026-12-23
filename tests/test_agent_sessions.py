@@ -126,6 +126,7 @@ def test_fresh_home_gets_every_piece(home):
     assert (mod / ".claude-plugin" / "plugin.json").is_file()
     assert (mod / "hooks" / "register.ts").is_file()
     assert settings["preferredNotifChannel"] == "notifications_disabled"
+    assert settings["cleanupPeriodDays"] == 36500
     assert settings["viewMode"] == "focus"
     assert settings["model"] == "opus"
     assert settings["permissions"] == {"deny": SECRET_DENIES}

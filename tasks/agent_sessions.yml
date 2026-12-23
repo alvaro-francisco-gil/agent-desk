@@ -168,6 +168,7 @@
     agent_desk_claude_defaults:
       viewMode: focus
       remoteControlAtStartup: true    # every session Álvaro opens shows in the Claude app; cs keeps helpers out
+      cleanupPeriodDays: 36500    # Claude Code deletes transcripts after 30 days by default; keep them
       spinnerTipsEnabled: false
       showTurnDuration: false
       prefersReducedMotion: true
