@@ -145,6 +145,30 @@ and the key, which opens it from anywhere. A key with Win in it runs through
 [AutoHotkey](https://www.autohotkey.com), installed with winget when missing; Win+H
 takes over Windows voice typing. Everything carries a sheep icon.
 
+## Links open where you are
+
+Agents open links and copy text with `desk`, which looks at which machine you are typing
+from at that moment, so nothing has to be switched:
+
+```sh
+desk where                       # here, remote <ip>, or away
+desk open Default https://example.com file:///home/me/report.html
+echo "some text" | desk copy
+```
+
+At the herdr machine, links open in its own Chrome (or through `command` under `[links]` in
+`~/.config/agent-desk/config.toml`). Over SSH they open in the Chrome of the Windows machine
+you are on, in the profile with the same Google account, once its helper is installed (after
+`wt-ssh.ps1`):
+
+```powershell
+irm https://raw.githubusercontent.com/alvaro-francisco-gil/agent-desk/main/wt-links.ps1 | iex
+```
+
+The helper connects out over SSH while a herdr window is open; nothing listens on the network
+on either machine. Files and `localhost` pages of the herdr machine travel through that
+connection. With nobody attached, links wait up to 12 hours and open where you turn up next.
+
 ## Credits
 
 `sheep.ico` is the 🐑 from [Twemoji](https://github.com/jdecked/twemoji), © Twitter and

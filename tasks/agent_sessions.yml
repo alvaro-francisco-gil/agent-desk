@@ -294,12 +294,13 @@
     - not (agent_desk_herdr_config_text.content | b64decode
            is search('["\']alt\+(up|down)["\']'))
 
-- name: Put cs on PATH
+- name: Put cs and desk on PATH
   ansible.builtin.file:
-    src: "{{ agent_desk_dir }}/bin/cs"
-    dest: "{{ agent_desk_home }}/.local/bin/cs"
+    src: "{{ agent_desk_dir }}/bin/{{ item }}"
+    dest: "{{ agent_desk_home }}/.local/bin/{{ item }}"
     state: link
     force: true
+  loop: [cs, desk]
 
 - name: Install the herdr terminal helpers
   ansible.builtin.copy:
