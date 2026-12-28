@@ -1,0 +1,29 @@
+# Installed by agent-desk (tasks/agent_sessions.yml).
+#
+# The herdr server, started at desktop login before any window can start one of its own.
+# A server started by a window lives in that window's group in app.slice, the group
+# systemd-oomd kills whole when memory runs short: one heavy command took every session
+# with it. session.slice holds what the desktop needs to stay up and is not a target;
+# the kernel then kills only the biggest process.
+[Unit]
+Description=herdr server, holding every agent session
+After=wayland-session-waitenv.service
+Before=graphical-session.target
+
+[Service]
+Slice=session.slice
+# One already running (started over SSH before the desktop login) is left alone.
+ExecCondition=/bin/bash -lc '! herdr status server | grep -q "^status: running"'
+# A login shell, so agents get the full PATH.
+ExecStart=/bin/bash -lc 'exec herdr server'
+ExecStartPost=/bin/bash -lc 'for i in {1..50}; do herdr status server | grep -q "^status: running" && exit; sleep 0.1; done; exit 1'
+TimeoutStartSec=15
+Restart=on-failure
+RestartSec=1
+# A command killed for memory doesn't take the server down with it.
+OOMPolicy=continue
+# `herdr update --handoff` replaces the server with a new process; leave that one running.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

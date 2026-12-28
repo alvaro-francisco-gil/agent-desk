@@ -353,3 +353,22 @@ def test_alt_p_hides_helpers_until_their_row_is_picked(tmp_path, work, monkeypat
     assert "(1)" in shown[0][1]
     assert len(shown[1]) == 2 and "worker" in shown[1][0]
     assert opened[0][2].endswith("claude --remote-control --resume sid-w")
+
+
+@pytest.mark.parametrize("unit_starts", [True, False])
+def test_the_server_starts_through_its_unit_or_directly_without_one(monkeypatch, unit_starts):
+    import agent_desk.session as session
+
+    started, direct = [], []
+
+    def run(argv, **_):
+        started.append(argv)
+        return subprocess.CompletedProcess(argv, 0 if unit_starts else 5)
+
+    monkeypatch.setattr(session, "server_running", lambda: bool(started))
+    monkeypatch.setattr(session.shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(session.subprocess, "run", run)
+    monkeypatch.setattr(session, "detached", direct.append)
+    session.ensure_server()
+    assert started == [["systemctl", "--user", "start", "herdr-server"]]
+    assert direct == ([] if unit_starts else [["herdr", "server"]])
