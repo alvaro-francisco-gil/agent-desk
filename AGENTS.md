@@ -30,6 +30,8 @@ Machines take it with `git pull`; only the owner pushes.
   idle; only finished work gets closed), Claude Code
   status line, keybindings, secret-file denies and the compact-moment mod
   (`files/claude-compact-moment/`, tests: `claude plugin test files/claude-compact-moment`).
+- `files/systemd/herdr-server.service`: the herdr server in `session.slice`; `app.slice` is
+  what systemd-oomd kills whole, so never start the server from a window or an app scope.
 - `bin/cs` + `agent_desk/`: the repo picker (`cs`, `cs --closed`).
 - `bin/desk` + `agent_desk/{where,desk,files}.py`: open links and copy text on the machine
   the owner is typing from; `wt-links.ps1` installs `files/windows/desk-links.ps1`, its

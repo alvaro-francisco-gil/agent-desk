@@ -42,8 +42,10 @@ def server_running() -> bool:
 def ensure_server() -> None:
     if server_running():
         return
-    subprocess.Popen(["herdr", "server"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    # The unit keeps the server out of this terminal's memory group (files/systemd/herdr-server.service).
+    if not (shutil.which("systemctl") and
+            subprocess.run(["systemctl", "--user", "start", "herdr-server"], capture_output=True).returncode == 0):
+        detached(["herdr", "server"])
     for _ in range(50):
         if server_running():
             return

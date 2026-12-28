@@ -40,6 +40,12 @@ compact-moment: from 300K tokens Claude is asked whether this is a good moment t
 and compacts then with a summary it steers. Claude Code's own compaction near 450K catches
 the rest.
 
+On a systemd desktop the herdr server starts at login as a service of its own
+(`files/systemd/herdr-server.service`), so running out of memory kills the heavy command and
+not every session. A server started over SSH is already outside the desktop's groups. A
+Claude started in tmux from a herdr tab no longer takes that tab over: the install hides the
+tab's identity from tmux in `~/.config/tmux/tmux.conf`.
+
 ### The Omarchy look elsewhere
 
 On a machine without [Omarchy](https://omarchy.org), the install gives Ghostty and herdr
