@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from agent_desk import accounts
+from agent_desk import accounts, scope
 from agent_desk.closed import CACHE, ago, closed_sessions, place, read_transcript
 
 PROJECTS = Path("~/.claude/projects")
@@ -97,7 +97,7 @@ REMOTE = "--remote-control"
 def run(session: Session, label: str, account: str, token_file: Path | None, herdr, open_session) -> None:
     """Close the session's pane if it has one, then resume it on the account."""
     # Always with Remote Control: a conversation is moved only when Álvaro asks, even if an agent runs it.
-    command = accounts.command(account, token_file, f"claude {REMOTE} --resume {session.session_id}")
+    command = accounts.command(account, token_file, f"{scope.claude(label)} {REMOTE} --resume {session.session_id}")
     if session.pane_id:
         herdr("pane", "close", session.pane_id)
         wait_closed(herdr, session.session_id)
