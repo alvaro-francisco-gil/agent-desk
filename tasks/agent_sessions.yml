@@ -132,7 +132,7 @@
   when: agent_desk_claude_settings_file.stat.exists
 
 # Asks Claude from 300K tokens whether this is a good moment to compact, and lets it
-# compact then with a summary it steers; the 450K below catches a session that doesn't.
+# compact then with a summary it steers; Claude Code's own compaction near 450K catches a session that doesn't.
 - name: Install the compact-moment Claude Code mod
   ansible.builtin.copy:
     src: "{{ agent_desk_dir }}/files/claude-compact-moment/"
@@ -140,17 +140,19 @@
     mode: "0644"
 
 # Opus 5.5 has a 1M window and by default compacts only near 967K tokens. Quality
-# drops well before that (context rot), so compact at 450K, 45% of the window.
+# drops well before that (context rot), so compact near 450K, 45% of the window.
+# Claude Code compacts at autoCompactWindow minus ~83K kept for its reply: 450000
+# triggered at ~367K (transcripts 2026-12-06..19), so 533000 lands it near 450K.
 # Every session joins Remote Control, so the Claude app can reach it. The display and
 # model keys are defaults for a fresh machine: a value already in
 # settings.json wins. Theme and turn duration then outrank Claude's /config toggles
 # for them, which write elsewhere, so change those two here or in settings.json.
 # The secret-file denies (files/claude-secret-denies.json) are added to any
 # deny rules already there, so they hold in every repo without a per-repo file.
-- name: Point Claude Code at the status line and the compact-moment mod, compact at 450K tokens, silence its notifications, deny secret files and set the defaults
+- name: Point Claude Code at the status line and the compact-moment mod, compact near 450K tokens, silence its notifications, deny secret files and set the defaults
   ansible.builtin.copy:
     dest: "{{ agent_desk_home }}/.claude/settings.json"
-    content: "{{ agent_desk_claude_defaults | combine(agent_desk_claude) | combine({'statusLine': agent_desk_statusline, 'autoCompactWindow': 450000, 'preferredNotifChannel': 'notifications_disabled', 'permissions': agent_desk_claude_permissions | combine({'deny': agent_desk_claude_deny})}) | combine({'env': {'CLAUDE_CODE_PLUGIN_DIRS': '~/.local/share/claude-compact-moment'}}, recursive=True) | to_nice_json(indent=2, sort_keys=false) }}\n"
+    content: "{{ agent_desk_claude_defaults | combine(agent_desk_claude) | combine({'statusLine': agent_desk_statusline, 'autoCompactWindow': 533000, 'preferredNotifChannel': 'notifications_disabled', 'permissions': agent_desk_claude_permissions | combine({'deny': agent_desk_claude_deny})}) | combine({'env': {'CLAUDE_CODE_PLUGIN_DIRS': '~/.local/share/claude-compact-moment'}}, recursive=True) | to_nice_json(indent=2, sort_keys=false) }}\n"
     mode: "0644"
   vars:
     agent_desk_claude: >-
@@ -165,7 +167,8 @@
     agent_desk_statusline: { type: command, command: "~/.claude/statusline.sh" }
     agent_desk_claude_defaults:
       viewMode: focus
-      remoteControlAtStartup: false   # cs turns it on for the sessions Álvaro opens; helpers stay out of the Claude app
+      remoteControlAtStartup: true    # every session Álvaro opens shows in the Claude app; cs keeps helpers out
+      cleanupPeriodDays: 36500    # Claude Code deletes transcripts after 30 days by default; keep them
       spinnerTipsEnabled: false
       showTurnDuration: false
       prefersReducedMotion: true
@@ -291,12 +294,13 @@
     - not (agent_desk_herdr_config_text.content | b64decode
            is search('["\']alt\+(up|down)["\']'))
 
-- name: Put cs on PATH
+- name: Put cs and desk on PATH
   ansible.builtin.file:
-    src: "{{ agent_desk_dir }}/bin/cs"
-    dest: "{{ agent_desk_home }}/.local/bin/cs"
+    src: "{{ agent_desk_dir }}/bin/{{ item }}"
+    dest: "{{ agent_desk_home }}/.local/bin/{{ item }}"
     state: link
     force: true
+  loop: [cs, desk]
 
 - name: Install the herdr terminal helpers
   ansible.builtin.copy:
@@ -309,6 +313,48 @@
     - { src: rename.bash, dest: .local/share/herdr-rename.bash, mode: "0644" }
   loop_control:
     label: "{{ item.dest }}"
+
+# Enabled by its link, not systemctl, so a run never touches a live session: the
+# user's systemd reads it at the next login. Where nothing starts
+# graphical-session.target the unit only waits for `cs` to start it.
+- name: Create the user systemd directories
+  ansible.builtin.file:
+    path: "{{ agent_desk_home }}/.config/systemd/user/graphical-session.target.wants"
+    state: directory
+    mode: "0755"
+
+- name: Install the herdr server's unit, out of systemd-oomd's reach
+  ansible.builtin.copy:
+    src: "{{ agent_desk_dir }}/files/systemd/herdr-server.service"
+    dest: "{{ agent_desk_home }}/.config/systemd/user/herdr-server.service"
+    mode: "0644"
+
+- name: Start the herdr server at desktop login
+  ansible.builtin.file:
+    src: ../herdr-server.service
+    dest: "{{ agent_desk_home }}/.config/systemd/user/graphical-session.target.wants/herdr-server.service"
+    state: link
+    force: true    # in check mode the unit above isn't there yet
+
+# tmux hands its panes the variables of the shell that started it. A Claude started in
+# tmux from a herdr tab then told herdr it was that tab's session, and after a restart
+# herdr reopened it in place of the tab's own (2026-12-28).
+- name: Create the tmux config directory
+  ansible.builtin.file:
+    path: "{{ agent_desk_home }}/.config/tmux"
+    state: directory
+    mode: "0755"
+
+- name: Keep a herdr tab's identity out of tmux
+  ansible.builtin.blockinfile:
+    path: "{{ agent_desk_home }}/.config/tmux/tmux.conf"
+    create: true
+    mode: "0644"
+    marker: "# {mark} agent-desk"
+    block: |
+      set-environment -gu HERDR_PANE_ID
+      set-environment -gu HERDR_TAB_ID
+      set-environment -gu HERDR_WORKSPACE_ID
 
 # Omarchy writes .bashrc at install; a missing file is an error, not something to create.
 - name: Load /rename in every shell

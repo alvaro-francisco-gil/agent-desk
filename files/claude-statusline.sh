@@ -18,7 +18,7 @@ printf ' · %s' "$repo"
 if [[ -n $branch ]]; then
   printf ' · \e[2m%s\e[0m' "$branch"
 fi
-# Yellow from 35%: auto-compact runs at 45% (autoCompactWindow in settings.json).
+# The percentage is of autoCompactWindow (settings.json), not the 1M window. Yellow from 35%.
 if [[ -n $ctx ]]; then
   if ((ctx >= 35)); then
     printf ' · \e[33m%s%%\e[0m' "$ctx"

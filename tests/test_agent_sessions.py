@@ -11,6 +11,7 @@ import shutil
 import socket
 import subprocess
 import threading
+import time
 import tomllib
 from pathlib import Path
 
@@ -114,18 +115,20 @@ def test_check_mode_on_a_fresh_home_succeeds_and_writes_nothing(home):
     assert not (home / ".config" / "herdr").exists()
     assert not (home / ".local" / "share" / "herdr-rename.bash").exists()
     assert (home / ".bashrc").read_text() == "# mine\n"
+    assert not (home / ".config" / "systemd").exists() and not (home / ".config" / "tmux").exists()
 
 
 def test_fresh_home_gets_every_piece(home):
     _play(home)
     settings = json.loads((home / ".claude" / "settings.json").read_text())
     assert settings["statusLine"] == {"type": "command", "command": "~/.claude/statusline.sh"}
-    assert settings["autoCompactWindow"] == 450000
+    assert settings["autoCompactWindow"] == 533000
     mod = home / ".local" / "share" / "claude-compact-moment"
     assert settings["env"]["CLAUDE_CODE_PLUGIN_DIRS"] == "~/.local/share/claude-compact-moment"
     assert (mod / ".claude-plugin" / "plugin.json").is_file()
     assert (mod / "hooks" / "register.ts").is_file()
     assert settings["preferredNotifChannel"] == "notifications_disabled"
+    assert settings["cleanupPeriodDays"] == 36500
     assert settings["viewMode"] == "focus"
     assert settings["model"] == "opus"
     assert settings["permissions"] == {"deny": SECRET_DENIES}
@@ -177,6 +180,38 @@ def test_fresh_home_gets_every_piece(home):
     assert (home / ".local" / "share" / "herdr-rename.bash").exists()
     assert (home / ".bashrc").read_text().splitlines() == ["# mine", SOURCE_RENAME]
     assert os.readlink(home / ".local" / "bin" / "cs") == str(REPO / "bin" / "cs")
+
+
+def test_the_herdr_server_starts_at_login_outside_the_groups_oomd_kills(home):
+    _play(home)
+    units = home / ".config" / "systemd" / "user"
+    wanted = units / "graphical-session.target.wants" / "herdr-server.service"
+    assert wanted.resolve() == (units / "herdr-server.service").resolve()
+    unit = wanted.read_text().splitlines()
+    assert {"Slice=session.slice", "OOMPolicy=continue", "KillMode=process"} <= set(unit)
+
+
+def test_a_claude_in_tmux_does_not_pass_for_the_herdr_tab_it_was_started_from(home):
+    _need("tmux")
+    conf = home / ".config" / "tmux" / "tmux.conf"
+    conf.parent.mkdir()
+    conf.write_text("set -g mouse on\n")
+    _play(home)
+    assert conf.read_text().startswith("set -g mouse on\n")
+    seen = home / "seen"
+    tmux = ["tmux", "-S", str(home / "tmux.sock"), "-f", str(conf)]
+    env = dict(os.environ, HERDR_ENV="1", HERDR_PANE_ID="w1:p1", HERDR_TAB_ID="w1:t1", HERDR_WORKSPACE_ID="w1")
+    subprocess.run([*tmux, "new-session", "-d", f"env > {seen}.tmp; mv {seen}.tmp {seen}; sleep 5"], env=env, check=True)
+    try:
+        for _ in range(50):
+            if seen.exists():
+                break
+            time.sleep(0.1)
+        names = {line.split("=")[0] for line in seen.read_text().splitlines()}
+    finally:
+        subprocess.run([*tmux, "kill-server"], check=False)
+    assert "HERDR_ENV" in names
+    assert not names & {"HERDR_PANE_ID", "HERDR_TAB_ID", "HERDR_WORKSPACE_ID"}
 
 
 def test_existing_config_is_kept_and_a_second_run_changes_nothing(home):

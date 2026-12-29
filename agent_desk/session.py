@@ -42,8 +42,10 @@ def server_running() -> bool:
 def ensure_server() -> None:
     if server_running():
         return
-    subprocess.Popen(["herdr", "server"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    # The unit keeps the server out of this terminal's memory group (files/systemd/herdr-server.service).
+    if not (shutil.which("systemctl") and
+            subprocess.run(["systemctl", "--user", "start", "herdr-server"], capture_output=True).returncode == 0):
+        detached(["herdr", "server"])
     for _ in range(50):
         if server_running():
             return
@@ -51,13 +53,15 @@ def ensure_server() -> None:
     raise RuntimeError("herdr server did not start; see ~/.config/herdr/herdr-server.log")
 
 
+NO_REMOTE = """--settings '{"remoteControlAtStartup": false}'"""
+
+
 def claude(label: str, rest: str = "") -> str:
     """Claude for a session opened in `label`'s workspace, in its own scope (agent_desk/scope.py):
     with Remote Control when Álvaro opens it, so it shows in the Claude app; without it when a
-    Claude session runs `cs` (its shells have CLAUDECODE)."""
-    base = scope.claude(label)
-    if not os.environ.get("CLAUDECODE"):
-        base = f"{base} {switch.REMOTE}"
+    Claude session runs `cs` (its shells have CLAUDECODE). settings.json turns it on for every
+    session, so a helper turns it off for itself."""
+    base = f"{scope.claude(label)} {NO_REMOTE if os.environ.get('CLAUDECODE') else switch.REMOTE}"
     return f"{base} {rest}".rstrip()
 
 

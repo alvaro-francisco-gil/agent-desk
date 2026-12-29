@@ -31,13 +31,20 @@ ansible-playbook -i localhost, -c local install.yml -e '{"agent_desk_repos_folde
 git repo one or two levels inside it. Update with `git pull` and the same command.
 
 What you get in herdr: Alt+N starts Claude in a repo, Alt+P reopens a closed session,
-Alt+S parks an agent in a paused list, Alt+W closes a tab and lands on the next active
-agent, Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
+Alt+S parks an agent in a paused list (the backlog: work not finished that you mean to come
+back to; the agent keeps running and comes back on restart), Alt+W closes a tab and lands on
+the next active agent (for work that is finished), Alt+Enter opens a shell, Alt+Up/Down move between agents. Alt+R types `/rename `
 in Ghostty and foot. Claude Code gets a status line and settings defaults, and
 compact-moment: from 300K tokens Claude is asked whether this is a good moment to compact
 (such as before waiting on background work),
-and compacts then with a summary it steers. Claude Code's own compaction at 450K catches
+and compacts then with a summary it steers. Claude Code's own compaction near 450K catches
 the rest.
+
+On a systemd desktop the herdr server starts at login as a service of its own
+(`files/systemd/herdr-server.service`), so running out of memory kills the heavy command and
+not every session. A server started over SSH is already outside the desktop's groups. A
+Claude started in tmux from a herdr tab no longer takes that tab over: the install hides the
+tab's identity from tmux in `~/.config/tmux/tmux.conf`.
 
 ### The Omarchy look elsewhere
 
@@ -94,7 +101,7 @@ Speak instead of typing, in English and Spanish, with
 
 - **F9 held**: talk while it is down; the text is pasted where you are typing.
 - **Alt+F9**: start, and again to stop, for a longer one.
-- **Shift+F9**: copy the last dictation and show it in a notification.
+- **Shift+F9**: paste the last dictation again where you are typing; your clipboard is kept.
 
 Once, with sudo (Ubuntu 24.04 or later). Download the `.deb` from voxtype's
 [releases page](https://github.com/peteonrails/voxtype/releases) into a folder of its own
@@ -119,6 +126,7 @@ fails with "Unsupported file", so check the download landed first.
 Then add `-e agent_desk_dictation=true` to the install command (each time you run it).
 It writes `~/.config/voxtype/config.toml` once (your later edits stay), downloads the
 model, starts voxtype, and binds Alt+F9 and Shift+F9 as GNOME custom shortcuts.
+Shift+F9 presses Shift+Insert through `ydotool` too.
 `voxtype doctor` says what is missing when nothing gets typed. A smaller model is quicker
 on the CPU: `-e agent_desk_dictation_model=small`
 on the first install (later, `voxtype config set whisper.model small`).
@@ -147,6 +155,30 @@ adds a Windows Terminal profile that runs `herdr` there over SSH, a Start menu s
 and the key, which opens it from anywhere. A key with Win in it runs through
 [AutoHotkey](https://www.autohotkey.com), installed with winget when missing; Win+H
 takes over Windows voice typing. Everything carries a sheep icon.
+
+## Links open where you are
+
+Agents open links and copy text with `desk`, which looks at which machine you are typing
+from at that moment, so nothing has to be switched:
+
+```sh
+desk where                       # here, remote <ip>, or away
+desk open Default https://example.com file:///home/me/report.html
+echo "some text" | desk copy
+```
+
+At the herdr machine, links open in its own Chrome (or through `command` under `[links]` in
+`~/.config/agent-desk/config.toml`). Over SSH they open in the Chrome of the Windows machine
+you are on, in the profile with the same Google account, once its helper is installed (after
+`wt-ssh.ps1`):
+
+```powershell
+irm https://raw.githubusercontent.com/alvaro-francisco-gil/agent-desk/main/wt-links.ps1 | iex
+```
+
+The helper connects out over SSH while a herdr window is open; nothing listens on the network
+on either machine. Files and `localhost` pages of the herdr machine travel through that
+connection. With nobody attached, links wait up to 12 hours and open where you turn up next.
 
 ## Credits
 

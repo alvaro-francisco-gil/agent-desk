@@ -2,7 +2,7 @@
 
 **Goal:** the Omarchy workstation's dictation keys work the same on a stock Ubuntu
 GNOME machine and on Windows: F9 held to talk, Alt+F9 to start and stop, Shift+F9 to
-copy the last dictation, English and Spanish.
+paste the last dictation again, English and Spanish.
 
 ## Decided (owner, 2026-11-23)
 
@@ -20,6 +20,8 @@ copy the last dictation, English and Spanish.
 4. **Here only the portable part**: config with a neutral vocabulary, the keys,
    `voxtype-last`. A person's own words stay in their machine's config, which the
    install writes once and never replaces.
+5. **Shift+F9 pastes, not only copies** (owner, 2026-11-26, confirmed 2026-12-17): the
+   last dictation goes where the cursor is and the clipboard is put back.
 
 ## Steps
 
@@ -27,7 +29,7 @@ copy the last dictation, English and Spanish.
 2. On the Ubuntu machine: the README's root steps, `git pull`, the install with the
    flag. Check: F9 held pastes in Ghostty and Chrome (Shift+Insert pastes the
    clipboard in Ghostty only with agent-desk's Ghostty config, `ghostty-everywhere`);
-   Alt+F9 is free in GNOME; Shift+F9 copies and does not also start a recording
+   Alt+F9 is free in GNOME; Shift+F9 pastes and does not also start a recording
    through the F9 watcher (if it does, move the watcher to `modifiers` or another key);
    `voxtype doctor` names the typing helper; how quick it is with and without the GPU.
 3. Windows: prototype with Handy; a `dictation.ps1` here if it holds up.
@@ -116,3 +118,23 @@ copy the last dictation, English and Spanish.
   `voxtype-gpu-guard.service` loop switches to `cpu`, restarts voxtype and notifies when
   a transcription runs over 30 s or the card stops answering. Candidate for the playbook
   wherever the default model runs on a dedicated GPU.
+
+## Windows findings (2026-12-11, Windows 11 + WSL Ubuntu, Claude in WSL)
+
+- Owner's picks: Handy, F9 held first, record here before writing a `dictation.ps1`.
+- Installed with `winget install --id cjpais.Handy -e` (v0.10.3, per-user, to
+  `%LOCALAPPDATA%\Handy\handy.exe`); no admin prompt. Runs from the tray.
+- From Handy's README: the one shortcut does hold-to-talk and tap-to-toggle together
+  (hold-only and toggle-only modes exist), which may cover Alt+F9's job on F9 alone.
+  No "copy last" shortcut, but a History window. `handy.exe --toggle-transcription`
+  and `--cancel` can be bound to other keys by an outside hotkey tool. Can't paste into
+  apps running as administrator. Models: Whisper (Small to Large, GPU when present) and
+  Parakeet V3 (CPU, auto language); Spanish support isn't stated.
+- [ ] Owner: in Handy's settings set the shortcut to F9, pick a model (Parakeet V3, or
+      Whisper Turbo for Spanish), turn on start with Windows. Check F9 held pastes in
+      Windows Terminal (herdr) and Chrome, in English and Spanish.
+- First dictation (owner set F9, model Cohere Transcribe 2.0 nano Q8): Handy found the
+  RTX 4070 SUPER as Vulkan0 and ran on it, yet 1.6 s of audio took 6.3 s, likely the
+  first-run Vulkan warm-up. Log: `%LOCALAPPDATA%\com.pais.handy\logs\handy.log`
+  ("Transcription completed in … real-time"). Settings: `%APPDATA%\com.pais.handy\settings_store.json`.
+- [ ] Then: does tap-to-toggle replace Alt+F9; is History enough for Shift+F9.
