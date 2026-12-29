@@ -22,8 +22,9 @@ UNIT_PREFIX = "agent-session-"
 
 def available() -> bool:
     """A systemd user manager runs here (not under WSL without systemd, nor on a Mac)."""
-    runtime = os.environ.get("XDG_RUNTIME_DIR")
-    return bool(shutil.which("systemd-run") and runtime and (Path(runtime) / "systemd" / "private").exists())
+    # A herdr server started over SSH may have no XDG_RUNTIME_DIR; systemd-run finds the manager anyway.
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return bool(shutil.which("systemd-run") and (Path(runtime) / "systemd" / "private").exists())
 
 
 def unit(label: str) -> str:

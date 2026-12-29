@@ -28,6 +28,15 @@ def test_a_user_manager_is_seen_by_its_private_socket(monkeypatch, tmp_path):
     assert scope.available()
 
 
+def test_without_xdg_runtime_dir_the_users_own_is_checked(monkeypatch):
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    monkeypatch.setattr(scope.shutil, "which", lambda name: f"/usr/bin/{name}")
+    asked = []
+    monkeypatch.setattr(scope.Path, "exists", lambda path: asked.append(str(path)) or True)
+    assert scope.available()
+    assert asked == [f"/run/user/{scope.os.getuid()}/systemd/private"]
+
+
 def test_the_unit_names_the_repo_and_is_unique(scopes):
     first, second = scope.unit("ordago-app/ordago-apps"), scope.unit("ordago-app/ordago-apps")
     assert first.startswith("agent-session-ordago-app-ordago-apps-") and first.endswith(".scope")
