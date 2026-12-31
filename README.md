@@ -176,6 +176,9 @@ you are on, in the profile with the same Google account, once its helper is inst
 irm https://raw.githubusercontent.com/alvaro-francisco-gil/agent-desk/main/wt-links.ps1 | iex
 ```
 
+A profile that runs `wsl.exe -d <distro> -- mosh user@host -- bash -lc herdr` works too: the
+helper itself always uses Windows' own `ssh`, which needs a key that machine accepts.
+
 The helper connects out over SSH while a herdr window is open; nothing listens on the network
 on either machine. Files and `localhost` pages of the herdr machine travel through that
 connection. With nobody attached, links wait up to 12 hours and open where you turn up next.

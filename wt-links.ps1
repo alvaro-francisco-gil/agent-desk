@@ -8,13 +8,14 @@
 
 $ErrorActionPreference = 'Stop'
 
-# The machine is the one wt-ssh.ps1's Windows Terminal profile connects to.
+# The machine is the one wt-ssh.ps1's Windows Terminal profile connects to, or a profile that
+# runs herdr over mosh in WSL.
 $targets = @(
     'Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState',
     'Packages/Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe/LocalState',
     'Microsoft/Windows Terminal'
 ) | ForEach-Object { Join-Path (Join-Path $env:LOCALAPPDATA $_) 'settings.json' } | Where-Object { Test-Path $_ } |
-    ForEach-Object { [regex]::Matches((Get-Content -Raw -LiteralPath $_), 'ssh\.exe -t ([^\s@"]+@[^\s@"]+) bash -lc herdr') } |
+    ForEach-Object { [regex]::Matches((Get-Content -Raw -LiteralPath $_), '(?:ssh\.exe -t|\bmosh) ([^\s@"]+@[^\s@"]+) (?:-- )?bash -lc herdr') } |
     ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
 $target = if (@($targets).Count -eq 1) { @($targets)[0] } else { (Read-Host 'SSH target, as user@host').Trim() }
 if ($target -notmatch '^[\w.-]+@[\w.-]+$') { throw "'$target' is not user@host; nothing was changed." }

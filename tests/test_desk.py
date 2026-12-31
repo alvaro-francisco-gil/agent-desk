@@ -1,6 +1,7 @@
 """`desk`: where the owner is, the link queue, shared files, and the Windows helper (needs pwsh)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -264,3 +265,31 @@ def test_helper_takes_another_port_when_that_one_is_in_use(helper):
     finally:
         busy.shutdown()
     assert opened[1].endswith("/x") and f":{busy.server_port}/" not in opened[1]
+
+
+@pytest.mark.parametrize("command,open_", [
+    ("ssh.exe -t me@host bash -lc herdr", "True"),
+    ("wsl.exe -d Ubuntu -- mosh me@host -- bash -lc herdr", "True"),
+    ("ssh.exe -t me@other bash -lc herdr", "False"),
+    ("ssh.exe me@host ~/.local/bin/desk links", "False"),
+])
+def test_helper_sees_a_herdr_window_over_ssh_or_mosh(tmp_path, command, open_):
+    if not shutil.which("pwsh"):
+        pytest.skip("missing: pwsh")
+    script = (
+        "function Get-CimInstance($Class, $Filter) { "
+        f"if ($Filter -like \"*'{command.split()[0]}'*\") {{ [pscustomobject]@{{ CommandLine = '{command}' }} }} }}; "
+        f". '{HELPER}' -Target me@host -LogDir '{tmp_path}'; Test-HerdrOpen"
+    )
+    done = subprocess.run(["pwsh", "-NoProfile", "-Command", script], capture_output=True, text=True,
+                          timeout=60, env={**os.environ, "AGENT_DESK_TEST": "1"})
+    assert done.stdout.strip() == open_, done.stderr
+
+
+@pytest.mark.parametrize("command", [
+    "ssh.exe -t me@host.example bash -lc herdr",
+    "wsl.exe -d Ubuntu -- mosh me@host.example -- bash -lc herdr",
+])
+def test_installer_finds_the_machine_in_the_terminal_profile(command):
+    pattern = re.search(r"Matches\(.*?, '(.*?)'\)", (REPO / "wt-links.ps1").read_text())[1]
+    assert re.search(pattern, f'"commandline": "{command}"')[1] == "me@host.example"
