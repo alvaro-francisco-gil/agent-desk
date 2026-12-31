@@ -133,7 +133,8 @@ function Receive-Item($item, [hashtable]$forwards) {
 }
 
 function Test-HerdrOpen {
-    return [bool](Get-CimInstance Win32_Process -Filter "Name='ssh.exe'" |
+    # wsl.exe: herdr over mosh, which Windows only has inside WSL.
+    return [bool](Get-CimInstance Win32_Process -Filter "Name='ssh.exe' OR Name='wsl.exe'" |
         Where-Object { $_.CommandLine -like "*$Target*herdr*" })
 }
 
@@ -153,6 +154,7 @@ function Invoke-Connection {
     }
 }
 
+if ($env:AGENT_DESK_TEST) { return }  # dot-sourced by the tests, for the functions
 if ($Once) { Invoke-Connection; return }
 
 $first = $false
